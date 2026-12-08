@@ -42,9 +42,12 @@ public sealed class ProductService(AppDbContext context) : IProductService
         return existing;
     }
 
-    public async Task<IReadOnlyList<Product>> SearchAsync(string term, CancellationToken cancellationToken = default) =>
-        await context.Products.AsNoTracking()
-            .Where(product => product.ProductName.Contains(term.Trim()) || product.Category.Contains(term.Trim()))
+    public async Task<IReadOnlyList<Product>> SearchAsync(string term, CancellationToken cancellationToken = default)
+    {
+        string normalizedTerm = term.Trim().ToLower();
+        return await context.Products.AsNoTracking()
+            .Where(product => product.ProductName.ToLower().Contains(normalizedTerm) || product.Category.ToLower().Contains(normalizedTerm))
             .OrderBy(product => product.ProductName)
             .ToListAsync(cancellationToken);
+    }
 }
